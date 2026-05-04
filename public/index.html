@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Panel</title>
+</head>
+<body>
+
+<h2>⚙️ Config</h2>
+
+RTP: <input id="rtp"><br><br>
+PAYOUT: <input id="payout"><br><br>
+
+<button onclick="update()">Update</button>
+
+<h2>📊 Stats</h2>
+<pre id="stats"></pre>
+
+<script>
+const API = window.location.origin;
+const KEY = "12345";
+
+// Load config
+fetch(`${API}/admin/config?key=${KEY}`)
+.then(res => res.json())
+.then(data => {
+    rtp.value = data.RTP;
+    payout.value = data.PAYOUT;
+});
+
+// Update config
+function update() {
+    fetch(`${API}/admin/config?key=${KEY}`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            RTP: parseFloat(rtp.value),
+            PAYOUT: parseFloat(payout.value)
+        })
+    });
+}
+
+// Load stats
+setInterval(() => {
+    fetch(`${API}/admin/stats?key=${KEY}`)
+    .then(res => res.json())
+    .then(data => {
+        stats.innerText = JSON.stringify(data, null, 2);
+    });
+}, 2000);
+</script>
+
+</body>
+</html>
